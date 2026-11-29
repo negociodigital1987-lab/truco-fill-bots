@@ -87,7 +87,7 @@ export default function Lobby() {
         <button onClick={() => setRules(true)} data-testid="lobby-rules-btn" className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-300 hover:text-amber-400">
           <BookOpen size={16} /> Regras do {mode}
         </button>
-        <div className="ml-auto flex gap-2 text-sm">
+        <div className="flex gap-2 text-sm sm:ml-auto">
           {[["all", "Todas"], ["free", "Treino"], ["paid", "Valendo pontos"]].map(([k, l]) => (
             <button key={k} onClick={() => setFilter(k)} data-testid={`lobby-filter-${k}-btn`}
               className={`rounded-full border px-3 py-1 transition-colors ${filter === k ? "border-zinc-200 text-zinc-100" : "border-[#243242] text-zinc-500 hover:text-zinc-200"}`}>{l}</button>
@@ -95,7 +95,7 @@ export default function Lobby() {
         </div>
       </div>
       {data && (
-        <p className="mt-3 flex items-center gap-3 text-xs text-zinc-500" data-testid="lobby-day-factor">
+        <p className="mt-3 flex items-center gap-3 text-xs text-zinc-500" data-testid="lobby-online-summary">
           <span data-testid="lobby-total-online" className="inline-flex items-center gap-1.5 font-bold text-emerald-400">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
             {data.stakes.reduce((a, s) => a + s.online, 0)} online agora

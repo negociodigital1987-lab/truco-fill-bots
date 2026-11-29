@@ -1,0 +1,36 @@
+{
+  "summary": "Iteration 2 (points-only version). Backend: 18/18 pytest pass (new file test_truco_points.py) + engine fuzz pass. Lobby has 11 stake rooms (0..50000), prize=2x stake, online sums consistent, players only {name}, free_seats>=1, no is_bot/fillers/filler_limit/day_factor/bots/speed/profile keys in lobby, match or action responses. A fresh user starts with 1000 pts and bonus_available=true; daily bonus gives +500 once, then 409. Entering a points table takes the entry; cancelling before the first card refunds it; forfeit keeps it; a win pays 2x. Insufficient points returns 403 code=balance with a pt-BR message. Removed payment/compliance/limits/stripe routes return 404/405. UI (desktop and mobile): lobby shows 'N online agora', per-room and per-table online counts, avatars with initials and names, no 'BOT' text. Filters work: Todas=11, Treino=1, Valendo=10. Join dialog shows 100/200/1.500 pts. Game seats show avatar, name and Parceiro/Adversário, with the same names as the lobby card. Truco and respond (accept/refuse/raise) work in the UI. A full match was played in the UI to a Vitória result (+20 pts); the Derrota result shows '− 10 pts (entrada)'. /pontos shows balance, disabled bonus button and both history tabs. Rules dialog has no bot mention. Signed-out Sentar goes to /sign-in.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/lobby", "issue": "50.000 pts room shows 14 online right now, and can drop to 9 at off-peak (filler_limit 20 * day_factor min 0.45). The spec says rooms show 15-40 online. Other rooms are at least ~15."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Lobby (mobile 390px)", "issues": ["Filter pills (Todas/Treino/Valendo pontos) are pushed right with ml-auto and sit tight against the right edge; consider left-aligning them on mobile"]},
+      {"screen": "Lobby", "issues": ["The total-online wrapper still has data-testid='lobby-day-factor', a leftover name from the filler logic. It is only visible in the DOM; rename it (e.g. lobby-online-summary)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_truco_points.py", "/app/backend/tests/finish_match_helper.py", "/app/test_reports/pytest/pytest_results_iter2.xml"],
+  "action_items": [
+    "Optional: raise the 50.000 pts room filler_limit (or set a per-room floor) so it stays within the 15-40 online range",
+    "Optional: rename data-testid lobby-day-factor; improve the mobile filter pill layout"
+  ],
+  "critical_code_review_comments": [
+    "lobby.filler_identities draws its names from truco_engine.BOT_NAMES, and truco_engine.new_match still stores is_bot/speed profiles in the match state. Neither is exposed (verified), but the 'bot' naming stays internal only if state is never returned raw.",
+    "Two real users joining the same table in the same 10-minute slot get identical automated opponent names, and they don't see each other. This is acceptable for an MVP.",
+    "TableCard uses Avatar key={p.name}, so duplicate names at a table (e.g. two real 'Jogador') would make duplicate React keys. Use the index or name+index.",
+    "credit()/debit() write the balance and the transaction log in two steps that are not atomic. This matters little for points.",
+    "The old test_truco_api.py (wallets/payments/compliance) was obsolete. It was moved to /tmp/old_test_truco_api.py.bak and replaced by test_truco_points.py."
+  ],
+  "updated_files": ["/app/backend/tests/test_truco_points.py (new)", "/app/backend/tests/finish_match_helper.py (new)", "/app/backend/tests/test_truco_api.py (removed - obsolete real-money tests)"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Main Clerk test user from /app/memory/test_credentials.md; tickets via backend/tests/clerk_ticket.py. Fresh users are created and deleted by the conftest fresh_user fixture.",
+  "seed_data_creation": "None. Test matches were created in history for the main test user. Main user balance is back to its original 1500.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend/tests && python -m pytest test_truco_points.py. The pytest.ini uses xdist, so don't pass -p no:xdist. The points collection is 'points' (field balance). Use finish_match_helper.py to produce a finished match id for checking the result dialog in the UI."
+}

@@ -21,7 +21,15 @@ Sistema que preenche mesas do TrucoOnline com jogadores automatizados (identific
 - Pacote de deploy VPS: docker-compose.yml, deploy/*.Dockerfile, nginx.conf, .env.example, DEPLOY.md, CLERK_PROXY=off.
 - Recusado: números de online inventados e bots disfarçados de pessoas (fraude em mesas pagas).
 
+## Iteração 3 (2026-11-29)
+- Mudança de direção: app gratuito (Play Store), somente PONTOS. Stripe, carteira, depósitos, verificação 18+ e limites removidos.
+- 1.000 pts iniciais, bônus diário de 500 pts, salas Treino e 10 a 50.000 pts, prêmio 2x.
+- Jogadores automáticos aparecem como jogadores comuns (avatar com iniciais e nome), sem selo BOT na tela nem na API pública. Salas de 15 a 40 online.
+- Deploy VPS sem Stripe.
+
 ## Backlog
+- Empacotar para Play Store (TWA/Capacitor), política de privacidade e termos.
+
 - P1: UI mobile da mesa (bolha do parceiro cortada, banner sobre cartas, carta vira pequena), selects/data no estilo shadcn, moeda BRL fixa no Stripe Checkout.
 - P1: chamadas Stripe fora do event loop; status de pagamento restrito ao dono.
 - P2: integração com contas/saldo do site trucoonline.app.br existente; mesas multijogador reais; KYC reforçado para mesas altas.

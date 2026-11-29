@@ -11,7 +11,7 @@ SEATS = 4
 LIMITS = [(0, "Treino", False, 40), (10, "10 pts", True, 40), (50, "50 pts", True, 38), (100, "100 pts", True, 36),
           (250, "250 pts", True, 34), (500, "500 pts", True, 34), (1000, "1.000 pts", True, 34),
           (2500, "2.500 pts", True, 34), (5000, "5.000 pts", True, 34), (10000, "10.000 pts", True, 34),
-          (50000, "50.000 pts", True, 20)]
+          (50000, "50.000 pts", True, 34)]
 STAKES = [{"stake": st, "label": lb, "paid": pd, "filler_limit": lim, "tables": math.ceil(lim / (SEATS - 1)) + 2}
           for st, lb, pd, lim in LIMITS]
 STAKE_MAP = {s["stake"]: s for s in STAKES}
