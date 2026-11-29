@@ -24,7 +24,9 @@ export default function TableCard({ table, onJoin, index }) {
     >
       <div className="flex items-center justify-between">
         <span className="font-mono text-xs text-zinc-500">#{table.table_id.split("-t")[1]}</span>
-        <span className="text-xs text-zinc-400">{table.seats - table.free_seats}/{table.seats}</span>
+        <span data-testid={`table-online-${table.table_id}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />{table.seats - table.free_seats} online
+        </span>
       </div>
       <div className="flex gap-1.5">{seats.map((k, i) => <SeatDot key={i} kind={k} />)}</div>
       <div className="min-h-[32px] text-xs text-zinc-400">

@@ -58,7 +58,7 @@ def clerk_config():
     return {
         "enabled": bool(key and _secret_key()),
         "publishable_key": key,
-        "proxy_url": PROXY_PATH if _is_production() else "",
+        "proxy_url": PROXY_PATH if _is_production() and os.environ.get("CLERK_PROXY", "on") != "off" else "",
     }
 
 

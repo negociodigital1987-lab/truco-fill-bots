@@ -16,6 +16,11 @@ Sistema que preenche mesas do TrucoOnline com jogadores automatizados (identific
 - Carteira: depósitos Stripe, reembolso de depósito, histórico de partidas/movimentações/depósitos.
 - Gravação de jogada com controle de versão (evita duplo clique).
 
+## Iteração 2 (2026-11-29)
+- Contador "X online" (real: pessoas + bots identificados) por mesa e por faixa.
+- Pacote de deploy VPS: docker-compose.yml, deploy/*.Dockerfile, nginx.conf, .env.example, DEPLOY.md, CLERK_PROXY=off.
+- Recusado: números de online inventados e bots disfarçados de pessoas (fraude em mesas pagas).
+
 ## Backlog
 - P1: UI mobile da mesa (bolha do parceiro cortada, banner sobre cartas, carta vira pequena), selects/data no estilo shadcn, moeda BRL fixa no Stripe Checkout.
 - P1: chamadas Stripe fora do event loop; status de pagamento restrito ao dono.

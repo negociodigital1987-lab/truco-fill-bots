@@ -28,6 +28,9 @@ const StakeRow = ({ s, onJoin }) => (
           {s.paid && <span className="ml-3 text-sm font-medium text-zinc-500">prêmio {brl(s.prize)}</span>}
         </h2>
         <p className="mt-1 flex gap-4 text-xs text-zinc-400">
+          <span data-testid={`stake-online-${s.stake}`} className="inline-flex items-center gap-1 font-bold text-emerald-400">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />{s.total_real + s.total_fillers} online
+          </span>
           <span className="inline-flex items-center gap-1"><Users size={12} /> {s.total_real} pessoas</span>
           <span className="inline-flex items-center gap-1 text-blue-400"><Bot size={12} /> {s.total_fillers} bots (limite {s.filler_limit})</span>
         </p>
