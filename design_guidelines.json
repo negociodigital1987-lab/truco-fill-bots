@@ -1,0 +1,97 @@
+{
+  "project_name": "Filler de Truco para o TrucoOnline",
+  "archetype": "Brazilian Table Gaming & Bar Nostalgia with Precision Tactical Finishes",
+  "theme": "dark-dominant (authentic card table felt + night tournament club atmosphere)",
+  "language": "pt-BR",
+  "typography": {
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap",
+    "headings": {
+      "font_family": "'Outfit', -apple-system, sans-serif",
+      "h1": "text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight",
+      "h2": "text-2xl sm:text-3xl font-bold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-bold",
+      "h4": "text-lg font-semibold"
+    },
+    "body": {
+      "font_family": "'Plus Jakarta Sans', sans-serif",
+      "base": "text-sm sm:text-base leading-relaxed text-zinc-300",
+      "small": "text-xs font-medium text-zinc-400"
+    },
+    "mono": {
+      "font_family": "'JetBrains Mono', monospace",
+      "stakes": "font-mono font-bold tracking-tight text-amber-400",
+      "timer": "font-mono text-xs tracking-wider"
+    }
+  },
+  "colors": {
+    "felt": {
+      "table_surface": "#0d3b24",
+      "table_inner": "#082918",
+      "table_rail": "#181008",
+      "table_border": "#2d5a3c",
+      "table_felt_shadow": "inset 0 0 80px rgba(0, 0, 0, 0.7)"
+    },
+    "surface": {
+      "bg_app": "#090d10",
+      "panel": "#111820",
+      "panel_raised": "#18222d",
+      "glass_panel": "rgba(17, 24, 32, 0.85)",
+      "border": "#243242"
+    },
+    "accents": {
+      "gold_truco": "#f59e0b",
+      "gold_glow": "#fbbf24",
+      "emerald_win": "#10b981",
+      "crimson_alert": "#ef4444",
+      "bot_badge_bg": "#1e293b",
+      "bot_badge_border": "#3b82f6",
+      "bot_badge_text": "#60a5fa",
+      "manilha_highlight": "#eab308"
+    },
+    "suits": {
+      "ouros": "#ea580c",
+      "espadas": "#0f172a",
+      "copas": "#dc2626",
+      "paus": "#047857"
+    }
+  },
+  "playing_cards_style": {
+    "card_ratio": "w-16 h-24 sm:w-20 sm:h-28 md:w-24 md:h-36",
+    "card_bg": "#fcfbf7",
+    "card_border": "1px solid #d4cebe",
+    "card_shadow": "0 8px 24px -4px rgba(0, 0, 0, 0.45)",
+    "card_hover": "transition-transform hover:-translate-y-3 hover:shadow-2xl cursor-pointer",
+    "manilha_tag": "absolute -top-2 -right-2 bg-amber-400 text-zinc-950 font-black text-[10px] px-1.5 py-0.5 rounded shadow",
+    "card_back": "bg-gradient-to-br from-red-900 to-red-950 border-2 border-amber-500/40 pattern-cross"
+  },
+  "table_layout": {
+    "seats": {
+      "seat_bottom_user": "absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-col items-center z-20",
+      "seat_top_partner": "absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center z-10",
+      "seat_left_opp": "absolute left-2 top-1/2 -translate-y-1/2 flex flex-col items-center z-10",
+      "seat_right_opp": "absolute right-2 top-1/2 -translate-y-1/2 flex flex-col items-center z-10"
+    },
+    "center_felt": "relative w-full max-w-4xl h-[480px] sm:h-[540px] md:h-[600px] rounded-[50px] border-[8px] border-[#22160d] bg-[#0d3b24] shadow-[inset_0_0_90px_rgba(0,0,0,0.8),0_15px_40px_rgba(0,0,0,0.6)] flex items-center justify-center overflow-hidden",
+    "vira_container": "absolute top-4 left-6 flex items-center gap-3 bg-black/40 backdrop-blur-md px-3 py-2 rounded-xl border border-white/10"
+  },
+  "truco_interactions": {
+    "button_escalation": [
+      { "level": "TRUCO (3)", "color": "bg-amber-500 hover:bg-amber-400 text-zinc-950" },
+      { "level": "SEIS! (6)", "color": "bg-orange-600 hover:bg-orange-500 text-white" },
+      { "level": "NOVE! (9)", "color": "bg-red-600 hover:bg-red-500 text-white" },
+      { "level": "DOZE! (12)", "color": "bg-purple-600 hover:bg-purple-500 text-white shadow-purple-500/50" }
+    ],
+    "bot_chat_bubble": "absolute -top-10 bg-zinc-900/95 text-white border border-blue-400/40 text-xs px-3 py-1.5 rounded-2xl shadow-xl max-w-[200px] whitespace-normal animate-in fade-in zoom-in-95",
+    "banner_announcement": "text-amber-400 font-black tracking-wider uppercase drop-shadow-[0_2px_10px_rgba(245,158,11,0.5)]"
+  },
+  "compliance_and_wallet": {
+    "badge_18_plus": "border border-red-500/40 bg-red-500/10 text-red-400 font-bold px-2 py-0.5 rounded text-xs",
+    "responsible_gambling_notice": "Jogo responsável: Apenas para maiores de 18 anos. Apostas envolvem risco de perda. Jogue com moderação.",
+    "wallet_deposit_packages": ["R$ 10", "R$ 25", "R$ 50", "R$ 100", "R$ 200", "R$ 500"]
+  },
+  "universal_guidelines": {
+    "test_ids": "Every interactive button, stake card, seat, playable card, and modal must include specific kebab-case data-testid (e.g. data-testid='truco-call-btn', data-testid='card-user-0', data-testid='table-card-stake-10')",
+    "avoid_transparency": "No pure transparent headers or popovers. Always use glassmorphism with solid base (e.g. bg-zinc-900/90 backdrop-blur-md) to prevent text clipping over the green felt",
+    "bot_labeling": "All bots must explicitly display a visible badge with 'BOT' and distinctive avatar border to honor full transparency"
+  }
+}

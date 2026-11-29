@@ -1,34 +1,37 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
-}
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+body {
+  background: #090d10;
+  color: #e4e4e7;
+  font-family: 'Plus Jakarta Sans', sans-serif;
 }
+.font-display { font-family: 'Outfit', sans-serif; }
+.font-mono { font-family: 'JetBrains Mono', monospace; }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+.app-bg {
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(13, 59, 36, 0.45), transparent 60%),
+    #090d10;
 }
-
-.App-link {
-    color: #61dafb;
+.grain::before {
+  content: "";
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+.felt {
+  background: radial-gradient(ellipse at center, #0f4a2d 0%, #0d3b24 45%, #082918 100%);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.8), 0 15px 40px rgba(0, 0, 0, 0.6);
 }
+.card-back {
+  background-color: #7f1d1d;
+  background-image: repeating-linear-gradient(45deg, rgba(245, 158, 11, 0.18) 0 2px, transparent 2px 8px),
+    repeating-linear-gradient(-45deg, rgba(245, 158, 11, 0.18) 0 2px, transparent 2px 8px);
+}
+.fade-up { animation: fadeUp 0.5s ease-out both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.pop-in { animation: popIn 0.35s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes popIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+.banner-in { animation: bannerIn 1.4s ease-out both; }
+@keyframes bannerIn { 0% { opacity: 0; transform: scale(1.8); } 20% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+::selection { background: #f59e0b; color: #0a0a0a; }
