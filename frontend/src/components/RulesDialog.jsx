@@ -38,9 +38,6 @@ export default function RulesDialog({ mode, open, onOpenChange }) {
             <li key={t} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />{t}</li>
           ))}
         </ul>
-        <p className="rounded-lg border border-blue-500/30 bg-blue-500/10 p-3 text-xs text-blue-300">
-          Algumas cadeiras são ocupadas por jogadores automatizados (marcados como BOT). Eles só enxergam as próprias cartas e seguem as mesmas regras.
-        </p>
       </DialogContent>
     </Dialog>
   );

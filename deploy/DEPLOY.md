@@ -18,13 +18,10 @@ nano deploy/.env
 echo "PUBLIC_URL=https://seudominio.com.br" > .env
 ```
 - **Clerk (login Google):** crie um app em https://dashboard.clerk.com, ative Google, use as chaves de produção e cadastre seu domínio.
-- **Stripe:** use as chaves da sua conta em https://dashboard.stripe.com/apikeys.
-- **Webhook Stripe:** em Developers → Webhooks, crie o endpoint `https://seudominio.com.br/api/stripe/webhook` com os eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`. Copie o `whsec_...` para `STRIPE_WEBHOOK_SECRET`.
 
 ## 4. Subir
 ```bash
 docker compose up -d --build
-docker compose exec backend python setup_stripe.py   # cria os pacotes de depósito em BRL
 ```
 
 ## 5. HTTPS (recomendado)

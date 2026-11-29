@@ -1,9 +1,21 @@
+import { useEffect } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Show, SignInButton, UserButton } from "@clerk/react";
-import { Spade, Wallet } from "lucide-react";
+import { Show, SignInButton, UserButton, useUser } from "@clerk/react";
+import { Spade, Coins } from "lucide-react";
+import { useApi } from "@/lib/api";
 
 const navCls = ({ isActive }) =>
   `text-sm font-semibold transition-colors ${isActive ? "text-amber-400" : "text-zinc-400 hover:text-zinc-100"}`;
+
+const SyncName = () => {
+  const { user } = useUser();
+  const api = useApi();
+  useEffect(() => {
+    const name = user?.firstName || user?.username;
+    if (name) api("put", "/me", { display_name: name.slice(0, 30) }).catch(() => {});
+  }, [user, api]);
+  return null;
+};
 
 export default function Header() {
   return (
@@ -16,8 +28,9 @@ export default function Header() {
         <nav className="flex items-center gap-5">
           <NavLink to="/" end className={navCls} data-testid="nav-lobby-link">Mesas</NavLink>
           <Show when="signed-in">
-            <NavLink to="/carteira" className={navCls} data-testid="nav-wallet-link">
-              <span className="inline-flex items-center gap-1"><Wallet size={15} /> Carteira</span>
+            <SyncName />
+            <NavLink to="/pontos" className={navCls} data-testid="nav-points-link">
+              <span className="inline-flex items-center gap-1"><Coins size={15} /> Pontos</span>
             </NavLink>
             <UserButton />
           </Show>

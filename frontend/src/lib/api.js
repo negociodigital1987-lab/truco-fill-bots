@@ -4,8 +4,7 @@ import { useAuth } from "@clerk/react";
 
 export const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-export const brl = (cents) =>
-  (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: cents % 100 ? 2 : 0 });
+export const pts = (n) => `${(n || 0).toLocaleString("pt-BR")} pts`;
 
 export const errMsg = (e) => {
   const d = e?.response?.data?.detail;

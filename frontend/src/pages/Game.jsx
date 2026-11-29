@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import PlayingCard from "@/components/PlayingCard";
 import Seat from "@/components/Seat";
 import ActionBar from "@/components/ActionBar";
-import { useApi, brl, errMsg } from "@/lib/api";
+import { useApi, pts, errMsg } from "@/lib/api";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TRICK_POS = { 0: "translate-y-12 sm:translate-y-14", 1: "translate-x-11 sm:translate-x-20", 2: "-translate-y-12 sm:-translate-y-14", 3: "-translate-x-11 sm:-translate-x-20" };
@@ -29,7 +29,7 @@ const Score = ({ view, stake, paid }) => (
     <div className="ml-2 border-l border-[#243242] pl-4 text-xs text-zinc-400">
       <p>Mão {view.hand_no} · vale <span data-testid="hand-value" className="font-mono font-bold text-amber-400">{view.value}</span>{view.eleven && " (mão de onze)"}</p>
       <p>Vazas: <span data-testid="tricks-summary">{view.tricks.map(TEAM).join(" · ") || "—"}</span></p>
-      <p>{paid ? `Mesa ${brl(stake)}` : "Mesa grátis"} · {view.mode === "paulista" ? "Paulista" : "Mineiro"}</p>
+      <p>{paid ? `Mesa ${pts(stake)}` : "Mesa treino"} · {view.mode === "paulista" ? "Paulista" : "Mineiro"}</p>
     </div>
   </div>
 );
@@ -87,7 +87,7 @@ export default function Game() {
   const leave = async () => {
     try {
       const r = await api("post", `/matches/${matchId}/cancel`);
-      toast.success(r.status === "cancelled" ? (r.refunded ? "Partida cancelada. Entrada reembolsada." : "Partida cancelada.") : "Você abandonou a partida.");
+      toast.success(r.status === "cancelled" ? (r.refunded ? "Você saiu. Entrada devolvida." : "Você saiu da mesa.") : "Você abandonou a partida.");
       navigate("/");
     } catch (e) {
       toast.error(errMsg(e));
@@ -105,7 +105,7 @@ export default function Game() {
         <Score view={view} stake={match.stake} paid={match.paid} />
         {!finished && (
           <button onClick={leave} data-testid="game-leave-btn" className="rounded-full border border-zinc-700 px-4 py-1.5 text-xs font-semibold text-zinc-400 transition-colors hover:border-red-500 hover:text-red-400">
-            {view.cards_played === 0 ? (match.paid ? "Cancelar e reembolsar" : "Sair da mesa") : "Abandonar (derrota)"}
+            {view.cards_played === 0 ? "Sair da mesa" : "Abandonar (derrota)"}
           </button>
         )}
       </div>
@@ -147,7 +147,6 @@ export default function Game() {
         ))}
       </div>
       <div className="mt-6"><ActionBar view={view} busy={busy} onAction={act} /></div>
-      <p className="mt-6 text-center text-[11px] text-zinc-500">Os demais jogadores desta mesa são automatizados (BOT) e só conhecem as próprias cartas.</p>
 
       <Dialog open={finished && !busy}>
         <DialogContent data-testid="result-dialog" className="border-[#243242] bg-[#111820] text-zinc-200 [&>button]:hidden">
@@ -159,12 +158,12 @@ export default function Game() {
           </DialogHeader>
           {match.paid && (
             <p data-testid="result-money" className="font-mono text-lg font-bold">
-              {won ? `+ ${brl(match.prize)} creditados na carteira` : `− ${brl(match.stake)} (entrada)`}
+              {won ? `+ ${pts(match.prize)}` : `− ${pts(match.stake)} (entrada)`}
             </p>
           )}
           <div className="flex gap-3">
             <Link to="/" data-testid="result-lobby-link" className="flex-1 rounded-full bg-amber-500 py-2.5 text-center font-bold text-zinc-950 hover:bg-amber-400">Voltar às mesas</Link>
-            <Link to="/carteira" data-testid="result-wallet-link" className="flex-1 rounded-full border border-zinc-600 py-2.5 text-center font-bold text-zinc-200 hover:bg-zinc-800">Histórico</Link>
+            <Link to="/pontos" data-testid="result-points-link" className="flex-1 rounded-full border border-zinc-600 py-2.5 text-center font-bold text-zinc-200 hover:bg-zinc-800">Histórico</Link>
           </div>
         </DialogContent>
       </Dialog>

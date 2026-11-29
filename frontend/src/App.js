@@ -7,8 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import Header from "@/components/Header";
 import Lobby from "@/pages/Lobby";
 import Game from "@/pages/Game";
-import Wallet from "@/pages/Wallet";
-import PaymentResult from "@/pages/PaymentResult";
+import Points from "@/pages/Points";
 
 const AuthPage = ({ children }) => (
   <div className="flex items-center justify-center py-16 px-4">{children}</div>
@@ -25,9 +24,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Lobby />} />
               <Route path="/mesa/:matchId" element={<Game />} />
-              <Route path="/carteira" element={<Wallet />} />
-              <Route path="/payment/success" element={<PaymentResult success />} />
-              <Route path="/payment/cancel" element={<PaymentResult />} />
+              <Route path="/pontos" element={<Points />} />
               <Route path="/sign-in/*" element={<AuthPage><SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" withSignUp /></AuthPage>} />
               <Route path="/sign-up/*" element={<AuthPage><SignUp routing="path" path="/sign-up" signInUrl="/sign-in" /></AuthPage>} />
             </Routes>

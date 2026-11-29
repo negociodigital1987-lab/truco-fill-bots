@@ -18,7 +18,10 @@ PROFILES = [
     {"key": "blefador", "label": "Blefador", "risk": 0.6, "bluff": 0.5, "chat": 0.7, "speed": [650, 1500]},
 ]
 BOT_NAMES = ["Tião", "Dona Cida", "Zeca", "Marquinho", "Bia", "Rogério", "Lurdinha", "Neno", "Juca", "Carol",
-             "Pedrão", "Fafá", "Toninho", "Gabi", "Seu Lima", "Duda", "Quitéria", "Betão", "Nina", "Chicão"]
+             "Pedrão", "Fafá", "Toninho", "Gabi", "Seu Lima", "Duda", "Quitéria", "Betão", "Nina", "Chicão",
+             "Rafa_SP", "Ju Ribeiro", "MarcosBH", "Léo Truqueiro", "Paty", "Fernandinho", "Cláudio M.", "Vanessa",
+             "Gui_zap", "Dani Costa", "Robson", "Tati", "Edu Mineiro", "Kaká", "Lu Andrade", "Serginho",
+             "Bruno R.", "Aninha", "Joãozinho", "Celso", "Mari", "Thiago_RJ", "Neide", "Vitão", "Sandrinha"]
 
 CHAT = {
     "call": ["TRUCO! Vem pro jogo!", "Truco, marreco!", "Vai encarar?", "Pede que eu dou!", "É agora!"],
@@ -127,9 +130,7 @@ def view(m, user_name="Você"):
     pend = h["pending"]
     players = []
     for seat in range(4):
-        bot = m["bots"].get(str(seat))
         players.append({"seat": seat, "team": seat % 2, "name": seat_name(m, seat, user_name),
-                        "is_bot": bool(bot), "profile": bot["label"] if bot else None,
                         "cards_left": len(h["hands"][seat])})
     user_turn = m["status"] == "playing" and not pend and h["turn"] == 0
     return {

@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@clerk/react";
-import { BookOpen, Bot, Users, ArrowRight } from "lucide-react";
+import { BookOpen, ArrowRight } from "lucide-react";
 import TableCard from "@/components/TableCard";
 import JoinDialog from "@/components/JoinDialog";
 import RulesDialog from "@/components/RulesDialog";
-import { API, brl, useApi } from "@/lib/api";
+import { API, pts, useApi } from "@/lib/api";
 
 const ModeToggle = ({ mode, setMode }) => (
   <div className="inline-flex rounded-full border border-[#243242] bg-[#111820] p-1">
@@ -25,17 +25,12 @@ const StakeRow = ({ s, onJoin }) => (
       <div>
         <h2 className="font-display text-2xl font-extrabold tracking-tight">
           <span className={s.paid ? "font-mono text-amber-400" : "text-emerald-400"}>{s.label}</span>
-          {s.paid && <span className="ml-3 text-sm font-medium text-zinc-500">prêmio {brl(s.prize)}</span>}
+          {s.paid && <span className="ml-3 text-sm font-medium text-zinc-500">prêmio {pts(s.prize)}</span>}
         </h2>
-        <p className="mt-1 flex gap-4 text-xs text-zinc-400">
-          <span data-testid={`stake-online-${s.stake}`} className="inline-flex items-center gap-1 font-bold text-emerald-400">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />{s.total_real + s.total_fillers} online
-          </span>
-          <span className="inline-flex items-center gap-1"><Users size={12} /> {s.total_real} pessoas</span>
-          <span className="inline-flex items-center gap-1 text-blue-400"><Bot size={12} /> {s.total_fillers} bots (limite {s.filler_limit})</span>
+        <p data-testid={`stake-online-${s.stake}`} className="mt-1 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />{s.online} online
         </p>
       </div>
-      {s.paid && <span className="rounded border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-xs font-bold text-red-400">18+ · dinheiro real</span>}
     </div>
     <div className="flex gap-4 overflow-x-auto pb-2">
       {s.tables_list.map((t, i) => <TableCard key={t.table_id} table={t} index={i} onJoin={(table) => onJoin(s, table)} />)}
@@ -76,7 +71,7 @@ export default function Lobby() {
           Sentou, jogou. <span className="text-emerald-400">Mesa nunca vazia.</span>
         </h1>
         <p className="mt-5 text-base text-zinc-400 md:text-lg">
-          Jogadores automatizados completam as cadeiras para você não esperar. Todo bot é identificado com o selo <span className="rounded border border-blue-500/60 px-1 text-xs font-bold text-blue-400">BOT</span>.
+          Truco Paulista e Mineiro valendo pontos. Escolha a mesa, sente e jogue na hora.
         </p>
       </div>
 
@@ -93,7 +88,7 @@ export default function Lobby() {
           <BookOpen size={16} /> Regras do {mode}
         </button>
         <div className="ml-auto flex gap-2 text-sm">
-          {[["all", "Todas"], ["free", "Grátis"], ["paid", "Pagas"]].map(([k, l]) => (
+          {[["all", "Todas"], ["free", "Treino"], ["paid", "Valendo pontos"]].map(([k, l]) => (
             <button key={k} onClick={() => setFilter(k)} data-testid={`lobby-filter-${k}-btn`}
               className={`rounded-full border px-3 py-1 transition-colors ${filter === k ? "border-zinc-200 text-zinc-100" : "border-[#243242] text-zinc-500 hover:text-zinc-200"}`}>{l}</button>
           ))}
@@ -103,9 +98,8 @@ export default function Lobby() {
         <p className="mt-3 flex items-center gap-3 text-xs text-zinc-500" data-testid="lobby-day-factor">
           <span data-testid="lobby-total-online" className="inline-flex items-center gap-1.5 font-bold text-emerald-400">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-            {data.stakes.reduce((a, s) => a + s.total_real + s.total_fillers, 0)} online agora
+            {data.stakes.reduce((a, s) => a + s.online, 0)} online agora
           </span>
-          Movimento do horário: {Math.round(data.day_factor * 100)}%
         </p>
       )}
 
