@@ -85,3 +85,9 @@ android-sdk/
 **/.emergent/recordings/
 
 deploy/.env
+.env
+.env.*
+*.env
+credentials.json
+*.key
+.credentials
