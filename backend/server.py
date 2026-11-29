@@ -47,7 +47,7 @@ PLATFORM_MAX_ENTRY = 100000  # R$ 1.000 — acima disso exige verificação refo
 DAILY_DEPOSIT_LIMIT = 100000
 MAX_MATCHES_PER_HOUR = 30
 PACKAGES = {"dep_10": 1000, "dep_25": 2500, "dep_50": 5000, "dep_100": 10000, "dep_200": 20000, "dep_500": 50000}
-TAX_MODE = "calc_only"  # sandbox account is BR (Managed Payments not available)
+TAX_MODE = "diy"  # BR account: Stripe Tax inactive, Managed Payments unavailable
 
 
 async def ensure_indexes() -> None:
@@ -260,7 +260,7 @@ async def create_match(body: MatchIn, p: dict = Depends(get_profile)):
     doc = {"id": mid, "user_id": uid, "user_name": p.get("display_name") or "Você", "mode": body.mode,
            "stake": stake, "paid": cfg["paid"], "table_id": body.table_id,
            "prize": prize_for(stake) if cfg["paid"] else 0, "status": "playing", "state": state,
-           "result": None, "created_at": iso(), "updated_at": iso()}
+           "result": None, "version": 0, "created_at": iso(), "updated_at": iso()}
     await db.matches.insert_one(doc)
     rng = random.Random()
     events = []
@@ -314,7 +314,11 @@ async def match_action(mid: str, body: ActionIn, p: dict = Depends(get_profile))
         eng.user_action(doc["state"], body.model_dump(), events, random.Random(), doc["user_name"])
     except ValueError as e:
         raise HTTPException(400, str(e))
-    await db.matches.update_one({"id": mid}, {"$set": {"state": doc["state"], "updated_at": iso()}})
+    v = doc.get("version", 0)
+    res = await db.matches.update_one({"id": mid, "version": {"$in": [v, None] if v == 0 else [v]}},
+                                      {"$set": {"state": doc["state"], "updated_at": iso(), "version": v + 1}})
+    if res.modified_count != 1:
+        raise HTTPException(409, "Jogada simultânea ignorada. Atualize a mesa.")
     if doc["state"]["status"] == "finished":
         await settle(doc)
     return public_match(doc, events)
@@ -391,11 +395,7 @@ async def checkout(body: CheckoutIn, p: dict = Depends(get_profile)):
                   success_url=f"{body.origin_url}/payment/success?session_id={{CHECKOUT_SESSION_ID}}",
                   cancel_url=f"{body.origin_url}/payment/cancel",
                   metadata={"user_id": uid, "package_id": body.package_id})
-    try:
-        session = stripe.checkout.Session.create(**kwargs, automatic_tax={"enabled": True},
-                                                 billing_address_collection="required")
-    except stripe.error.InvalidRequestError:
-        session = stripe.checkout.Session.create(**kwargs)
+    session = stripe.checkout.Session.create(**kwargs)
     await db.payment_transactions.insert_one({
         "session_id": session.id, "user_id": uid, "package_id": body.package_id, "amount": amount,
         "currency": "brl", "status": "initiated", "payment_status": "pending",

@@ -9,7 +9,7 @@ import ActionBar from "@/components/ActionBar";
 import { useApi, brl, errMsg } from "@/lib/api";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const TRICK_POS = { 0: "translate-y-14", 1: "translate-x-20", 2: "-translate-y-14", 3: "-translate-x-20" };
+const TRICK_POS = { 0: "translate-y-12 sm:translate-y-14", 1: "translate-x-11 sm:translate-x-20", 2: "-translate-y-12 sm:-translate-y-14", 3: "-translate-x-11 sm:-translate-x-20" };
 const TEAM = (t) => (t === 0 ? "Nós" : t === 1 ? "Eles" : "Empate");
 
 const bannerFor = (ev, name) => {
@@ -112,13 +112,13 @@ export default function Game() {
 
       <div className="felt relative mx-auto h-[480px] w-full overflow-hidden rounded-[50px] border-[8px] border-[#22160d] sm:h-[540px]" data-testid="game-table">
         {view.vira && (
-          <div data-testid="vira-box" className="absolute left-5 top-5 z-20 flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 px-3 py-2 backdrop-blur-md">
+          <div data-testid="vira-box" className="absolute bottom-16 left-4 z-20 flex items-center gap-3 sm:bottom-auto sm:left-5 sm:top-5 rounded-xl border border-white/10 bg-black/40 px-3 py-2 backdrop-blur-md">
             <PlayingCard card={view.vira} size="sm" testId="vira-card" />
             <div className="text-xs"><p className="text-zinc-400">Vira</p><p className="font-bold text-amber-400">Manilha: {view.manilha}</p></div>
           </div>
         )}
         {view.mode === "mineiro" && (
-          <div className="absolute left-5 top-5 z-20 rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-zinc-300 backdrop-blur-md">Manilhas: 4♣ · 7♥ · A♠ · 7♦</div>
+          <div className="absolute bottom-16 left-4 z-20 rounded-xl sm:bottom-auto sm:left-5 sm:top-5 border border-white/10 bg-black/40 px-3 py-2 text-xs text-zinc-300 backdrop-blur-md">Manilhas: 4♣ · 7♥ · A♠ · 7♦</div>
         )}
         {view.players.filter((p) => p.seat !== 0).map((p) => (
           <Seat key={p.seat} player={p} active={!finished && view.turn === p.seat && !view.pending} bubble={bubbles[p.seat]} />

@@ -1,0 +1,49 @@
+{
+  "summary": "Iteration 1 full-stack test of the TrucoOnline Filler. Backend: 24/24 API tests passed (lobby balancing, 401s on protected routes, compliance 18+/BR/terms, paid-match blocks: compliance/balance/user_limit/platform_limit, cancel+refund, forfeit, a full paid match settled correctly, 409 for a second match, free Paulista/Mineiro matches played to 12 points, illegal actions return 400/409, Stripe checkout/status/packages, webhook rejects a bad signature, limits). An engine fuzz test of 300 random matches using truco/raise/refuse never crashed and always ended at 12. The Stripe sandbox was tested end to end: paid with card 4242, the /payment/success page showed 'Pagamento confirmado', the wallet got exactly R$10 once (repeat status polls did not credit it again), and the refund endpoint worked and was refused the second time. UI: lobby, mode toggle, rules dialog, filters (38/5/33 tables), and signed-out redirect to sign-in all work. Signed-in: join dialog shows entry, rake and prize. The compliance form rejects under-18 with a toast and then accepts an adult. The join error for low balance shows a Depositar link, and the R$500.000 table shows the platform_limit message. On the game table every seat is labeled BOT, cards are clickable, TRUCO goes up the ladder (vale 3, then SEIS/NOVE/DOZE), and the respond bar and result dialog (Derrota 0x12) work. Paid R$1 cancel shows the refund toast and the balance is unchanged. Wallet: balance, deposit buttons that redirect to Stripe, limits save toast and history tabs all work. Problems found are mostly layout: the mobile game table, partner chat bubbles cut off, the small card overflowing, and native date/select inputs.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/payments/checkout", "issue": "Every checkout first calls Stripe with automatic_tax and gets the error 'stripe_tax_inactive' (BR account), then retries without it. That is two Stripe round-trips per deposit, and the backend log fills with Stripe errors. Since TAX_MODE is 'calc_only', skip automatic_tax entirely."},
+      {"endpoint": "POST /api/payments/checkout, GET /api/payments/status, POST /api/payments/refund", "issue": "The stripe-python calls (Price.list, Session.create/retrieve, Refund.create) are synchronous inside async def handlers, so they block the event loop. Wrap them in run_in_threadpool / asyncio.to_thread, or use the stripe async client."},
+      {"endpoint": "GET /api/payments/status/{session_id}", "issue": "Anyone can call it without signing in. It does not leak much (only status) and it does check with Stripe before crediting, but it should be scoped to the owner."},
+      {"endpoint": "POST /api/matches/{id}/action", "issue": "Load, change and save of match state is not atomic: two clicks sent at the same moment can both be applied to the same state. Add an optimistic version field to the update filter."},
+      {"endpoint": "GET /api/lobby", "issue": "free_seats can reach 0 if 4 or more real players are counted on one table (occ is capped at 4), and real_counts counts each user's own solo match as a real player on that table. Fine for now, but 'at least 1 free seat' is only guaranteed when fillers alone fill the table."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Game table on mobile (390px)", "issue": "Seats 1 and 3 overlap each other and cover the trick cards in the middle. In Mineiro mode the 'Manilhas: 4♣·7♥·A♠·7♦' badge (absolute left-5 top-5) covers the partner seat-2 name and BOT label.", "selector": "[data-testid=game-table], [data-testid=seat-1], [data-testid=seat-3], [data-testid=seat-2]", "priority": "MEDIUM"},
+      {"component": "Seat chat bubble for partner (seat 2)", "issue": "Seat 2 sits at top-3 and its bubble is at -top-11, inside .felt, which has overflow-hidden. The partner's chat bubble (e.g. 'Bom jogo!') is in the DOM but cut off and not visible. Seen on desktop: the seat-2 text contained the bubble, but the screenshot did not show it.", "selector": "[data-testid=seat-bubble-2]", "priority": "LOW"},
+      {"component": "PlayingCard size sm (vira card)", "issue": "The w-10 h-14 card is too small for its content (rank+suit at top, big suit in the middle, rotated rank+suit at the bottom). The rotated bottom rank sticks out below the card and below the vira box.", "selector": "[data-testid=vira-card]", "priority": "LOW"},
+      {"component": "Game banner", "issue": "The call banner (e.g. 'TIÃO PEDIU DOZE!' at top-1/3) covers the trick cards and the MANILHA tag in the middle of the table.", "selector": "[data-testid=game-banner]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ComplianceForm / Wallet limits", "issues": ["Birth date uses the browser's native <input type=date> instead of the shadcn Calendar/Popover date picker", "Country/UF selects and the self-exclusion select are native <select> instead of shadcn Select, which looks out of place in the dark theme"]},
+      {"screen": "Stripe checkout", "issues": ["Adaptive pricing shows USD ($1.87) by default instead of BRL for a BR product. Consider turning off adaptive pricing or setting the currency/locale to pt-BR."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_truco_api.py", "/app/backend/tests/test_engine_fuzz.py", "/app/backend/tests/conftest.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix the mobile game table layout: reposition seats and badges below the sm/md breakpoints, move the Mineiro manilhas badge so it does not cover seat 2",
+    "Make the seat-2 chat bubble visible: render it below the pill, or remove overflow-hidden from the felt",
+    "Fix PlayingCard 'sm' overflow: smaller text/padding, or hide the bottom corner on sm cards",
+    "Replace the native date input and selects with shadcn Calendar/Select in ComplianceForm and Wallet limits",
+    "Remove the automatic_tax first attempt in checkout; run stripe SDK calls in a thread"
+  ],
+  "critical_code_review_comments": [
+    "server.py: sync stripe SDK calls inside async routes block the event loop",
+    "server.py match_action: no concurrency guard (version/updated_at) on state writes, so a double-submit can apply two actions",
+    "server.py add_tx reads the balance after the $inc without a transaction; balance_after can be wrong under concurrency (minor)",
+    "server.py uses deprecated @app.on_event; prefer lifespan",
+    "The webhook handler is fine (signature verified, idempotent credit_deposit)"
+  ],
+  "updated_files": ["/app/backend/tests/conftest.py", "/app/backend/tests/test_truco_api.py", "/app/backend/tests/test_engine_fuzz.py", "/app/backend/tests/clerk_ticket.py", "/app/backend/tests/clerk_fresh_user.py", "/app/backend/tests/manual_refund_check.py"],
+  "success_rate": {"backend": "100% (25/25 incl. engine fuzz)", "frontend": "~90% (all flows work; layout bugs on mobile/table)"},
+  "test_credentials": "Used /app/memory/test_credentials.md main user user_3MlaI404yWUbiKtyQA7J9YVn76M via Clerk Backend API sessions and sign_in_tokens. Fresh clerk_test users were created and deleted (Clerk and Mongo).",
+  "seed_data_creation": "None kept. The main user's wallet balance was set directly in Mongo during the paid tests and restored to 5400. A R$10 Stripe sandbox deposit was paid, then refunded (balance back to 5400). The test matches and wallet_tx rows (entry/refund/deposit/deposit_refund) stay in the main user's history. My 3 leftover pending payment_transactions were deleted by session_id; E1's original pending one (cs_test_a07M1...) was left alone.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run backend tests serially: `cd /app/backend && python -m pytest tests/ -n 0` (TestPaid and TestFreeMatch share the main user's single active match). UI login: `python /app/backend/tests/clerk_ticket.py` prints a single-use ticket; open /sign-in?__clerk_ticket=<t> and wait_for_url('**/') before navigating, because a page.goto too early gives a blank page. To pay on Stripe Checkout, fill the inputs inside the js.stripe.com 'elements-inner-habanero' iframe (email, card, exp, cvc, name, zip and the Pay button are all inside it). MAX_MATCHES_PER_HOUR=30 counts free matches too, so heavy reruns may hit 429.",
+  "rca of the issue": "Mobile overlap: Seat.jsx uses fixed absolute positions (left-3/right-3 top-1/2, top-3) with wide pills (~170px) on a ~350px felt, and the Mineiro badge at left-5 top-5 lands on the same spot as seat 2. Bubble clipping: .felt has overflow-hidden while the seat-2 bubble is at -top-11 above a seat that is only 12px from the top. Card overflow: SIZES.sm h-14 is smaller than the content height of the three stacked spans."
+}
