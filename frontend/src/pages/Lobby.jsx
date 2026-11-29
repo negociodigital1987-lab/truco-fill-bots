@@ -99,7 +99,15 @@ export default function Lobby() {
           ))}
         </div>
       </div>
-      {data && <p className="mt-3 text-xs text-zinc-500" data-testid="lobby-day-factor">Movimento do horário: {Math.round(data.day_factor * 100)}%</p>}
+      {data && (
+        <p className="mt-3 flex items-center gap-3 text-xs text-zinc-500" data-testid="lobby-day-factor">
+          <span data-testid="lobby-total-online" className="inline-flex items-center gap-1.5 font-bold text-emerald-400">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+            {data.stakes.reduce((a, s) => a + s.total_real + s.total_fillers, 0)} online agora
+          </span>
+          Movimento do horário: {Math.round(data.day_factor * 100)}%
+        </p>
+      )}
 
       <div className="mt-6">
         {!data && <p className="py-10 text-zinc-500" data-testid="lobby-loading">Carregando mesas...</p>}

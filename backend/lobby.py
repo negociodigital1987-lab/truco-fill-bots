@@ -7,19 +7,11 @@ from truco_engine import BOT_NAMES, PROFILES
 
 SEATS = 4
 # stake (cents) -> filler limit across all tables of that stake
-STAKES = [
-    {"stake": 0, "label": "Grátis", "paid": False, "filler_limit": 14, "tables": 5},
-    {"stake": 25, "label": "R$ 0,25", "paid": True, "filler_limit": 12, "tables": 5},
-    {"stake": 100, "label": "R$ 1", "paid": True, "filler_limit": 11, "tables": 5},
-    {"stake": 200, "label": "R$ 2", "paid": True, "filler_limit": 10, "tables": 4},
-    {"stake": 500, "label": "R$ 5", "paid": True, "filler_limit": 9, "tables": 4},
-    {"stake": 1000, "label": "R$ 10", "paid": True, "filler_limit": 8, "tables": 4},
-    {"stake": 2500, "label": "R$ 25", "paid": True, "filler_limit": 6, "tables": 3},
-    {"stake": 5000, "label": "R$ 50", "paid": True, "filler_limit": 5, "tables": 3},
-    {"stake": 10000, "label": "R$ 100", "paid": True, "filler_limit": 4, "tables": 2},
-    {"stake": 20000, "label": "R$ 200", "paid": True, "filler_limit": 3, "tables": 2},
-    {"stake": 50000000, "label": "R$ 500.000", "paid": True, "filler_limit": 1, "tables": 1},
-]
+LIMITS = [(0, "Grátis", False, 40), (25, "R$ 0,25", True, 40), (100, "R$ 1", True, 38), (200, "R$ 2", True, 36),
+          (500, "R$ 5", True, 34), (1000, "R$ 10", True, 34), (2500, "R$ 25", True, 34), (5000, "R$ 50", True, 34),
+          (10000, "R$ 100", True, 34), (20000, "R$ 200", True, 34), (50000000, "R$ 500.000", True, 3)]
+STAKES = [{"stake": st, "label": lb, "paid": pd, "filler_limit": lim, "tables": math.ceil(lim / (SEATS - 1)) + 2}
+          for st, lb, pd, lim in LIMITS]
 STAKE_MAP = {s["stake"]: s for s in STAKES}
 RAKE = 0.10
 
@@ -34,7 +26,7 @@ def day_factor(now):
     peak = (1 + math.cos(2 * math.pi * (h - 21) / 24)) / 2
     slot = int(now.timestamp() // 600)
     jitter = random.Random(slot).uniform(-0.08, 0.08)
-    return max(0.2, min(1.0, 0.3 + 0.7 * peak + jitter))
+    return max(0.45, min(1.0, 0.5 + 0.5 * peak + jitter))
 
 
 def balance(stake_cfg, real_by_table, now):
